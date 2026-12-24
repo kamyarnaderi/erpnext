@@ -73,6 +73,13 @@ class WarrantyClaim(TransactionBase):
 	def set_warranty_amc_status(self):
 		"""Warranty / AMC status on the complaint date, ranked as on Serial No."""
 		if not (self.warranty_expiry_date or self.amc_expiry_date):
+			previous = self.get_doc_before_save()
+			if (
+				previous
+				and (previous.warranty_expiry_date or previous.amc_expiry_date)
+				and self.warranty_amc_status == previous.warranty_amc_status
+			):
+				self.warranty_amc_status = ""
 			return
 
 		complaint_date = getdate(self.complaint_date)

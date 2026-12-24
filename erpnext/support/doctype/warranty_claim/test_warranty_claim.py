@@ -158,6 +158,28 @@ class TestWarrantyClaim(ERPNextTestSuite):
 		claim.save()
 		self.assertEqual(getdate(claim.resolution_date), getdate())
 
+	def test_clear_status_when_last_expiry_is_removed(self):
+		claim = self.make_warranty_claim()
+		claim.complaint_date = "2026-01-01"
+		claim.warranty_expiry_date = "2026-03-01"
+		claim.amc_expiry_date = "2026-04-01"
+		claim.save()
+		self.assertEqual(claim.warranty_amc_status, "Under Warranty")
+
+		claim.warranty_expiry_date = None
+		claim.save()
+		self.assertEqual(claim.warranty_amc_status, "Under AMC")
+
+		claim.amc_expiry_date = None
+		claim.save()
+		self.assertFalse(claim.reload().warranty_amc_status)
+
+	def test_keep_manual_status_without_expiry_dates(self):
+		claim = self.make_warranty_claim()
+		claim.warranty_amc_status = "Under AMC"
+		claim.save()
+		self.assertEqual(claim.reload().warranty_amc_status, "Under AMC")
+
 	def test_warranty_status_is_taken_on_the_complaint_date(self):
 		claim = self.make_warranty_claim()
 		claim.complaint_date = "2025-12-15"
